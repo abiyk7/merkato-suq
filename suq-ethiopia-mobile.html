@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="am" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ሱቅ.et — ሞባይል አፕ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1A7A3C;
+  --green-light:#2EA34F;
+  --green-pale:#E8F5ED;
+  --yellow:#F5C500;
+  --red:#C0392B;
+  --bg:#F4F2EE;
+  --white:#FFFFFF;
+  --card:#FFFFFF;
+  --border:#E0DDD8;
+  --text:#1A1A1A;
+  --muted:#6B6760;
+  --muted-light:#9B9790;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.12);
+}
+html,body{height:100%;overflow:hidden;background:#1a1a1a}
+body{font-family:'Noto Sans Ethiopic','Inter',sans-serif;color:var(--text);font-size:15px;-webkit-tap-highlight-color:transparent}
+
+/* PHONE SHELL */
+.phone-shell{
+  width:390px;height:844px;
+  background:#000;
+  border-radius:44px;
+  border:3px solid #333;
+  overflow:hidden;
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 0 1px #111,0 30px 80px rgba(0,0,0,0.6);
+}
+.phone-notch{
+  height:44px;background:#000;
+  display:flex;align-items:center;
+  justify-content:center;
+  position:relative;z-index:10;
+  flex-shrink:0;
+}
+.notch-island{
+  width:120px;height:32px;
+  background:#000;border-radius:20px;
+  display:flex;align-items:center;
+  justify-content:center;gap:8px;
+}
+.notch-cam{width:12px;height:12px;border-radius:50%;background:#222;border:2px solid #333}
+.notch-sensor{width:30px;height:8px;border-radius:4px;background:#1a1a1a}
+.phone-status{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  display:flex;gap:4px;align-items:center;
+  font-size:11px;color:rgba(255,255,255,0.6);
+}
+.phone-time{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-size:13px;font-weight:600;color:#fff;
+}
+.phone-screen{
+  width:100%;
+  height:calc(844px - 44px);
+  overflow:hidden;
+  position:relative;
+  background:var(--bg);
+}
+
+/* SCREENS SYSTEM */
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  background:var(--bg);
+  transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),opacity 0.35s;
+  will-change:transform;
+}
+.screen.active{transform:translateX(0);opacity:1;z-index:10}
+.screen.hidden-right{transform:translateX(100%);opacity:0;z-index:5}
+.screen.hidden-left{transform:translateX(-100%);opacity:0;z-index:5}
+.screen.hidden{transform:translateX(100%);opacity:0;z-index:1}
+
+/* STATUS BAR SPACE */
+.content-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.content-scroll::-webkit-scrollbar{display:none}
+
+/* BOTTOM TAB BAR */
+.tab-bar{
+  height:83px;background:var(--white);
+  border-top:0.5px solid var(--border);
+  display:flex;align-items:flex-start;
+  padding-top:8px;
+  flex-shrink:0;
+  padding-bottom:20px;
+}
+.tab-item{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:3px;
+  cursor:pointer;padding:4px 0;
+  transition:all 0.15s;
+}
+.tab-icon{font-size:22px;line-height:1}
+.tab-label{font-size:10px;color:var(--muted-light);font-weight:500}
+.tab-item.active .tab-label{color:var(--green);font-weight:700}
+.tab-item.active .tab-icon{transform:scale(1.1)}
+
+/* TOP HEADERS */
+.screen-header{
+  background:var(--white);
+  border-bottom:0.5px solid var(--border);
+  padding:12px 16px;
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+}
+.header-back{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.header-title{font-size:17px;font-weight:700;flex:1}
+.header-action{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+
+/* ======= SCREEN 1: HOME ======= */
+.home-header{
+  background:var(--white);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:0.5px solid var(--border);flex-shrink:0;
+}
+.home-logo{font-size:20px;font-weight:800;color:var(--green);display:flex;align-items:center;gap:6px}
+.home-icons{display:flex;gap:8px}
+.home-icon-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  position:relative;
+}
+.notif-dot{
+  position:absolute;top:4px;right:4px;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--red);border:1.5px solid #fff;
+}
+.home-hero{
+  background:linear-gradient(135deg,var(--green) 0%,#0a4520 100%);
+  padding:20px 16px;
+}
+.home-hero-greeting{font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:4px}
+.home-hero-title{font-size:22px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:12px}
+.home-hero-title em{font-style:normal;color:var(--yellow)}
+.home-search{
+  background:rgba(255,255,255,0.15);
+  border-radius:var(--radius);
+  padding:11px 14px;
+  display:flex;align-items:center;gap:10px;
+  color:rgba(255,255,255,0.75);font-size:14px;
+  cursor:pointer;border:1px solid rgba(255,255,255,0.2);
+  margin-bottom:16px;
+}
+.home-stats{display:flex;gap:0;background:rgba(0,0,0,0.15);border-radius:var(--radius-sm);overflow:hidden}
+.home-stat{flex:1;text-align:center;padding:10px 8px;border-right:0.5px solid rgba(255,255,255,0.1)}
+.home-stat:last-child{border-right:none}
+.home-stat-num{font-size:16px;font-weight:800;color:var(--yellow);display:block}
+.home-stat-label{font-size:9px;color:rgba(255,255,255,0.65)}
+
+.section-header{
+  padding:16px 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.section-title{font-size:16px;font-weight:800}
+.section-see-all{font-size:13px;color:var(--green);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
+
+/* CATEGORY CHIPS */
+.cats-scroll{padding:0 16px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.cats-scroll::-webkit-scrollbar{display:none}
+.cat-chip{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:50px;
+  background:var(--white);border:1px solid var(--border);
+  font-size:12px;font-weight:600;color:var(--muted);
+  white-space:nowrap;cursor:pointer;flex-shrink:0;
+  transition:all 0.15s;
+}
+.cat-chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+.cat-chip-icon{font-size:15px}
+
+/* LISTING CARDS */
+.listings-scroll{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.listing-card{
+  background:var(--white);border-radius:var(--radius);
+  border:0.5px solid var(--border);
+  display:flex;gap:12px;align-items:center;
+  padding:12px;cursor:pointer;
+  transition:transform 0.15s,box-shadow 0.15s;
+  box-shadow:var(--shadow);
+}
+.listing-card:active{transform:scale(0.98)}
+.listing-img{
+  width:72px;height:72px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;flex-shrink:0;
+}
+.listing-info{flex:1;min-width:0}
+.listing-price{font-size:17px;font-weight:800;color:var(--green);margin-bottom:2px}
+.listing-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.35;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listing-meta{font-size:11px;color:var(--muted-light);display:flex;align-items:center;gap:4px}
+.listing-badge{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:3px;margin-left:auto;flex-shrink:0;
+}
+.b-new{background:var(--green);color:#fff}
+.b-hot{background:var(--red);color:#fff}
+.b-sale{background:#FF8C00;color:#fff}
+
+/* PROMO BANNER */
+.promo-banner{
+  margin:0 16px 4px;border-radius:var(--radius);
+  background:linear-gradient(135deg,#7C3AED,#4F46E5);
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;
+}
+.promo-text{color:#fff}
+.promo-label{font-size:10px;opacity:0.8;margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em}
+.promo-title{font-size:14px;font-weight:800;line-height:1.25}
+.promo-btn{
+  background:rgba(255,255,255,0.2);color:#fff;
+  border:1px solid rgba(255,255,255,0.3);
+  border-radius:50px;padding:6px 12px;
+  font-size:11px;font-weight:700;
+  white-space:nowrap;cursor:pointer;font-family:inherit;
+}
+
+/* REGIONS */
+.regions-wrap{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.region-card{
+  background:var(--white);border-radius:var(--radius);
+  border:0.5px solid var(--border);
+  padding:12px;display:flex;align-items:center;gap:10px;
+  cursor:pointer;
+}
+.region-icon{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--green-pale);border-radius:var(--radius-sm);flex-shrink:0}
+.region-name{font-size:14px;font-weight:600}
+.region-count{font-size:11px;color:var(--muted-light);margin-top:1px}
+.region-arrow{color:var(--muted-light);margin-left:auto;font-size:16px}
+
+/* ======= SCREEN 2: DETAIL ======= */
+.detail-header{
+  background:var(--green);
+  padding:12px 16px;
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+}
+.detail-back{background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.detail-header-title{font-size:16px;font-weight:700;color:#fff;flex:1}
+.detail-fav{background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+
+.detail-img-area{
+  height:220px;display:flex;align-items:center;
+  justify-content:center;font-size:5rem;
+  background:var(--white);border-bottom:0.5px solid var(--border);
+  flex-shrink:0;
+}
+.detail-body{padding:16px}
+.detail-price{font-size:28px;font-weight:800;color:var(--green);margin-bottom:4px}
+.detail-title{font-size:18px;font-weight:700;line-height:1.3;margin-bottom:8px}
+.detail-badges{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.det-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:50px}
+.db-loc{background:var(--green-pale);color:var(--green)}
+.db-date{background:#F4F2EE;color:var(--muted)}
+.db-new{background:#E3F2FD;color:#1565C0}
+.detail-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.detail-specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.spec-item{background:var(--bg);border-radius:var(--radius-sm);padding:10px 12px}
+.spec-label{font-size:10px;color:var(--muted-light);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.spec-value{font-size:13px;font-weight:700;color:var(--text)}
+
+/* MAP SECTION */
+.map-section-title{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.map-box{
+  border-radius:var(--radius);overflow:hidden;
+  border:0.5px solid var(--border);
+  height:180px;cursor:pointer;
+  position:relative;background:#C8E6C9;
+  margin-bottom:16px;
+}
+.map-visual{width:100%;height:100%;position:relative;overflow:hidden}
+.map-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.2) 1px,transparent 1px);background-size:20px 20px}
+.map-road-main-h{position:absolute;left:0;right:0;top:50%;height:5px;background:rgba(255,255,255,0.8);transform:translateY(-50%)}
+.map-road-main-v{position:absolute;top:0;bottom:0;left:38%;width:5px;background:rgba(255,255,255,0.8)}
+.map-road-sec-1{position:absolute;left:0;right:0;top:28%;height:2px;background:rgba(255,255,255,0.5)}
+.map-road-sec-2{position:absolute;left:0;right:0;top:72%;height:2px;background:rgba(255,255,255,0.5)}
+.map-road-sec-3{position:absolute;top:0;bottom:0;left:65%;width:2px;background:rgba(255,255,255,0.5)}
+.map-pin-wrapper{position:absolute;top:38%;left:34%;transform:translate(-50%,-100%)}
+.map-pin-head{width:28px;height:28px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3)}
+.map-pin-label{background:#fff;border-radius:4px;padding:3px 7px;font-size:10px;font-weight:700;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,0.15);margin-top:6px;white-space:nowrap}
+.map-gmap-logo{position:absolute;bottom:6px;right:8px;background:rgba(255,255,255,0.9);border-radius:3px;padding:2px 6px;font-size:9px;font-weight:700;color:#4285F4}
+.map-open-btn{
+  position:absolute;bottom:8px;left:8px;
+  background:var(--green);color:#fff;
+  border:none;border-radius:50px;
+  padding:6px 12px;font-size:11px;font-weight:700;
+  cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:4px;
+}
+
+/* SELLER CARD */
+.seller-card{
+  background:var(--white);border-radius:var(--radius);
+  border:0.5px solid var(--border);
+  padding:14px;margin-bottom:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.seller-avatar{width:48px;height:48px;border-radius:50%;background:var(--green-pale);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.seller-info{flex:1}
+.seller-name{font-size:15px;font-weight:700}
+.seller-meta{font-size:12px;color:var(--muted-light);margin-top:2px}
+.seller-rating{color:var(--yellow);font-size:13px;margin-top:4px}
+.seller-arrow{color:var(--muted-light);font-size:18px}
+
+/* BOTTOM CONTACT BAR */
+.contact-bar{
+  background:var(--white);border-top:0.5px solid var(--border);
+  padding:12px 16px 32px;
+  display:flex;gap:10px;flex-shrink:0;
+}
+.contact-btn{
+  flex:1;padding:13px;border-radius:var(--radius);
+  font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all 0.15s;
+}
+.contact-btn:active{transform:scale(0.97)}
+.cb-phone{background:var(--green);color:#fff}
+.cb-msg{background:var(--green-pale);color:var(--green);border:1.5px solid var(--green)}
+.cb-ai{background:var(--yellow);color:#1a1a1a;flex:0.6}
+
+/* ======= SCREEN 3: AI CHAT ======= */
+.chat-header{
+  background:var(--green);padding:12px 16px;
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.chat-back{background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.chat-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.chat-header-info{flex:1}
+.chat-name{font-size:16px;font-weight:700;color:#fff}
+.chat-status{font-size:11px;color:rgba(255,255,255,0.8);display:flex;align-items:center;gap:5px;margin-top:2px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#7EF5A8}
+
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg);scrollbar-width:none}
+.chat-messages::-webkit-scrollbar{display:none}
+.msg-bubble{max-width:82%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.6}
+.msg-ai{background:var(--white);border:0.5px solid var(--border);border-radius:16px 16px 16px 3px;align-self:flex-start;color:var(--text)}
+.msg-user{background:var(--green);color:#fff;border-radius:16px 16px 3px 16px;align-self:flex-end}
+.msg-time{font-size:10px;opacity:0.55;margin-top:4px;text-align:right}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:10px 14px;background:var(--white);border:.5px solid var(--border);border-radius:16px 16px 16px 3px;width:fit-content;align-self:flex-start}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--muted-light);animation:tdot 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+.chat-suggestions{padding:8px 16px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;background:var(--white);border-top:.5px solid var(--border)}
+.chat-suggestions::-webkit-scrollbar{display:none}
+.sug-chip{background:var(--green-pale);color:var(--green);border:.5px solid rgba(26,122,60,0.2);border-radius:50px;font-size:12px;padding:6px 12px;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit;transition:all 0.15s}
+.sug-chip:active{background:var(--green);color:#fff}
+
+.chat-input-row{
+  background:var(--white);border-top:.5px solid var(--border);
+  padding:10px 16px 28px;display:flex;gap:10px;align-items:center;
+  flex-shrink:0;
+}
+.chat-input{
+  flex:1;background:var(--bg);border:.5px solid var(--border);
+  border-radius:22px;padding:10px 16px;font-size:14px;font-family:inherit;
+  outline:none;color:var(--text);transition:border-color 0.2s;
+}
+.chat-input:focus{border-color:var(--green)}
+.chat-send-btn{
+  width:42px;height:42px;border-radius:50%;background:var(--green);
+  border:none;color:#fff;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.15s;flex-shrink:0;
+}
+.chat-send-btn:active{background:var(--green-light)}
+
+/* ======= SCREEN 4: SEARCH ======= */
+.search-header{
+  background:var(--white);padding:12px 16px;
+  border-bottom:.5px solid var(--border);flex-shrink:0;
+}
+.search-box{
+  background:var(--bg);border:.5px solid var(--border);
+  border-radius:50px;display:flex;align-items:center;gap:8px;
+  padding:10px 16px;
+}
+.search-input{
+  flex:1;border:none;outline:none;background:transparent;
+  font-size:15px;font-family:inherit;color:var(--text);
+}
+.search-clear{background:none;border:none;font-size:16px;color:var(--muted-light);cursor:pointer}
+.filter-bar{padding:10px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;border-bottom:.5px solid var(--border);background:var(--white)}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-chip{background:var(--bg);border:.5px solid var(--border);border-radius:50px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;flex-shrink:0;font-family:inherit;display:flex;align-items:center;gap:5px;transition:all 0.15s}
+.filter-chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+.search-results-label{padding:12px 16px 6px;font-size:13px;color:var(--muted-light)}
+.search-results-label strong{color:var(--text)}
+.search-results{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+
+/* ======= SCREEN 5: POST AD ======= */
+.post-header{
+  background:var(--green);padding:12px 16px;
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.post-back{background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.post-header-title{font-size:17px;font-weight:700;color:#fff;flex:1}
+
+.post-form{padding:16px;display:flex;flex-direction:column;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:13px;font-weight:700;color:var(--text)}
+.form-input{
+  background:var(--white);border:.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  font-size:14px;font-family:inherit;color:var(--text);outline:none;
+  transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--green)}
+.form-select{
+  background:var(--white);border:.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  font-size:14px;font-family:inherit;color:var(--text);
+  appearance:none;cursor:pointer;
+}
+.form-textarea{
+  background:var(--white);border:.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  font-size:14px;font-family:inherit;color:var(--text);
+  resize:none;height:90px;outline:none;transition:border-color 0.2s;
+}
+.form-textarea:focus{border-color:var(--green)}
+.photo-upload{
+  background:var(--white);border:1.5px dashed var(--border);
+  border-radius:var(--radius);padding:20px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;transition:border-color 0.2s;
+}
+.photo-upload:hover{border-color:var(--green)}
+.photo-upload-icon{font-size:2.5rem}
+.photo-upload-text{font-size:13px;font-weight:600;color:var(--muted)}
+.photo-upload-sub{font-size:11px;color:var(--muted-light)}
+.location-pick{
+  background:var(--white);border:.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+}
+.location-pick-icon{font-size:18px;color:var(--green)}
+.location-pick-text{flex:1;font-size:14px;color:var(--muted)}
+.location-pick-arrow{font-size:16px;color:var(--muted-light)}
+.post-submit-btn{
+  background:var(--green);color:#fff;border:none;
+  border-radius:var(--radius);padding:15px;
+  font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;
+  width:100%;transition:background 0.2s;
+}
+.post-submit-btn:active{background:var(--green-light)}
+
+/* ======= SCREEN 6: PROFILE ======= */
+.profile-header-bg{
+  background:linear-gradient(135deg,var(--green),#0a4520);
+  padding:24px 16px 20px;text-align:center;flex-shrink:0;
+}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 8px;border:3px solid rgba(255,255,255,0.3)}
+.profile-name{font-size:20px;font-weight:800;color:#fff}
+.profile-meta{font-size:13px;color:rgba(255,255,255,0.75);margin-top:4px}
+.profile-rating{color:var(--yellow);font-size:14px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:4px}
+.profile-stats{display:flex;background:rgba(0,0,0,0.2);margin-top:14px;border-radius:var(--radius-sm);overflow:hidden}
+.profile-stat{flex:1;text-align:center;padding:10px;border-right:.5px solid rgba(255,255,255,0.15)}
+.profile-stat:last-child{border:none}
+.profile-stat-num{font-size:18px;font-weight:800;color:var(--yellow);display:block}
+.profile-stat-label{font-size:10px;color:rgba(255,255,255,0.7)}
+
+.profile-menu{padding:12px}
+.profile-menu-item{
+  background:var(--white);border-radius:var(--radius-sm);
+  padding:14px;display:flex;align-items:center;gap:12px;
+  margin-bottom:8px;cursor:pointer;border:.5px solid var(--border);
+}
+.profile-menu-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.profile-menu-info{flex:1}
+.profile-menu-title{font-size:14px;font-weight:600}
+.profile-menu-sub{font-size:11px;color:var(--muted-light);margin-top:2px}
+.profile-menu-arrow{color:var(--muted-light);font-size:18px}
+.pm-green{background:var(--green-pale)}
+.pm-yellow{background:#FFF8E1}
+.pm-blue{background:#E3F2FD}
+.pm-red{background:#FFEBEE}
+
+/* BOTTOM SAFE AREA */
+.safe-bottom{height:20px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <!-- Notch -->
+  <div class="phone-notch">
+    <span class="phone-time">9:41</span>
+    <div class="notch-island">
+      <div class="notch-cam"></div>
+      <div class="notch-sensor"></div>
+    </div>
+    <div class="phone-status">
+      <span>●●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <div class="phone-screen">
+
+    <!-- ===== SCREEN 1: HOME ===== -->
+    <div class="screen active" id="screen-home">
+      <div class="home-header">
+        <div class="home-logo">🇪🇹 ሱቅ.et</div>
+        <div class="home-icons">
+          <button class="home-icon-btn" onclick="goScreen('screen-search')">🔍</button>
+          <button class="home-icon-btn" style="position:relative">
+            🔔<div class="notif-dot"></div>
+          </button>
+          <button class="home-icon-btn" onclick="goScreen('screen-profile')">👤</button>
+        </div>
+      </div>
+
+      <div class="content-scroll">
+        <!-- Hero -->
+        <div class="home-hero">
+          <div class="home-hero-greeting">ሰላም, ተጠቃሚ 👋</div>
+          <div class="home-hero-title">ኢትዮጵያ ውስጥ<br>ምርጥ <em>ሱቅ</em></div>
+          <div class="home-search" onclick="goScreen('screen-search')">
+            🔍 <span>ምን እየፈለጉ ነው?</span>
+          </div>
+          <div class="home-stats">
+            <div class="home-stat"><span class="home-stat-num">48K+</span><span class="home-stat-label">ማስታወቂያ</span></div>
+            <div class="home-stat"><span class="home-stat-num">320K</span><span class="home-stat-label">ተጠቃሚ</span></div>
+            <div class="home-stat"><span class="home-stat-num">11</span><span class="home-stat-label">ክልሎች</span></div>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="section-header">
+          <span class="section-title">ምድቦች</span>
+          <button class="section-see-all">ሁሉም ▸</button>
+        </div>
+        <div class="cats-scroll">
+          <div class="cat-chip active" onclick="filterCat(this,'all')"><span class="cat-chip-icon">🏠</span>ሁሉም</div>
+          <div class="cat-chip" onclick="filterCat(this,'electronics')"><span class="cat-chip-icon">📱</span>ኤሌክትሮኒክስ</div>
+          <div class="cat-chip" onclick="filterCat(this,'vehicles')"><span class="cat-chip-icon">🚗</span>ተሽከርካሪ</div>
+          <div class="cat-chip" onclick="filterCat(this,'realestate')"><span class="cat-chip-icon">🏡</span>ቤት</div>
+          <div class="cat-chip" onclick="filterCat(this,'fashion')"><span class="cat-chip-icon">👗</span>ልብስ</div>
+          <div class="cat-chip" onclick="filterCat(this,'agriculture')"><span class="cat-chip-icon">🌾</span>እርሻ</div>
+        </div>
+
+        <!-- Promo -->
+        <div class="promo-banner">
+          <div class="promo-text">
+            <div class="promo-label">ዛሬ ብቻ</div>
+            <div class="promo-title">AI ረዳቱን ይጠቀሙ —<br>ዋጋ ያወዳዱሩ፣ ምርጥ ዕድሎች ያግኙ</div>
+          </div>
+          <button class="promo-btn" onclick="goScreen('screen-chat')">ሞክር →</button>
+        </div>
+
+        <!-- Listings -->
+        <div class="section-header">
+          <span class="section-title">አዲስ ማስታወቂያዎች</span>
+          <button class="section-see-all">ሁሉም ▸</button>
+        </div>
+        <div class="listings-scroll" id="homeListings"></div>
+
+        <!-- Regions -->
+        <div class="section-header" style="margin-top:8px">
+          <span class="section-title">📍 ክልሎች</span>
+          <button class="section-see-all">ሁሉም ▸</button>
+        </div>
+        <div class="regions-wrap">
+          <div class="region-card"><div class="region-icon">🏙️</div><div><div class="region-name">አዲስ አበባ</div><div class="region-count">22,410 ማስታወቂያ</div></div><div class="region-arrow">›</div></div>
+          <div class="region-card"><div class="region-icon">🌿</div><div><div class="region-name">ኦሮሚያ</div><div class="region-count">8,920 ማስታወቂያ</div></div><div class="region-arrow">›</div></div>
+          <div class="region-card"><div class="region-icon">⛰️</div><div><div class="region-name">አማራ</div><div class="region-count">5,340 ማስታወቂያ</div></div><div class="region-arrow">›</div></div>
+          <div class="region-card"><div class="region-icon">🌄</div><div><div class="region-name">ትግራይ</div><div class="region-count">3,100 ማስታወቂያ</div></div><div class="region-arrow">›</div></div>
+        </div>
+        <div class="safe-bottom"></div>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item active" onclick="tabSwitch(this,'screen-home')"><div class="tab-icon">🏠</div><div class="tab-label">ዋና</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-search')"><div class="tab-icon">🔍</div><div class="tab-label">ፍለጋ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-post')"><div class="tab-icon">➕</div><div class="tab-label">ለጥፍ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-chat')"><div class="tab-icon">🤖</div><div class="tab-label">AI</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-profile')"><div class="tab-icon">👤</div><div class="tab-label">እኔ</div></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 2: DETAIL ===== -->
+    <div class="screen hidden" id="screen-detail">
+      <div class="detail-header">
+        <button class="detail-back" onclick="goBack()">←</button>
+        <div class="detail-header-title" id="detailHeaderTitle">ማስታወቂያ</div>
+        <button class="detail-fav">🤍</button>
+      </div>
+      <div class="content-scroll">
+        <div class="detail-img-area" id="detailEmoji">📦</div>
+        <div class="detail-body">
+          <div class="detail-price" id="detailPrice"></div>
+          <div class="detail-title" id="detailTitle"></div>
+          <div class="detail-badges" id="detailBadges"></div>
+          <div class="detail-desc" id="detailDesc"></div>
+          <div class="detail-specs" id="detailSpecs"></div>
+
+          <!-- MAP -->
+          <div class="map-section-title">📍 <span id="detailLocation"></span></div>
+          <div class="map-box" onclick="openMapScreen()">
+            <div class="map-visual">
+              <div class="map-grid-bg"></div>
+              <div class="map-road-main-h"></div>
+              <div class="map-road-main-v"></div>
+              <div class="map-road-sec-1"></div>
+              <div class="map-road-sec-2"></div>
+              <div class="map-road-sec-3"></div>
+              <div class="map-pin-wrapper">
+                <div style="display:flex;flex-direction:column;align-items:center">
+                  <div class="map-pin-head"></div>
+                  <div class="map-pin-label" id="detailPinLabel">ሻጭ ቦታ</div>
+                </div>
+              </div>
+              <div class="map-gmap-logo">Google Maps</div>
+              <div class="map-open-btn">🗺️ ካርታ ክፈት</div>
+            </div>
+          </div>
+
+          <!-- SELLER -->
+          <div class="seller-card">
+            <div class="seller-avatar" id="detailSellerAvatar">👤</div>
+            <div class="seller-info">
+              <div class="seller-name" id="detailSellerName">ሻጭ</div>
+              <div class="seller-meta" id="detailSellerMeta">አዲስ አበባ</div>
+              <div class="seller-rating">★★★★☆ (4.3)</div>
+            </div>
+            <div class="seller-arrow">›</div>
+          </div>
+        </div>
+        <div class="safe-bottom"></div>
+      </div>
+      <div class="contact-bar">
+        <button class="contact-btn cb-phone">📞 ስልክ</button>
+        <button class="contact-btn cb-msg">💬 ያነጋግሩ</button>
+        <button class="contact-btn cb-ai" onclick="goScreen('screen-chat')">🤖 AI</button>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 3: AI CHAT ===== -->
+    <div class="screen hidden" id="screen-chat">
+      <div class="chat-header">
+        <button class="chat-back" onclick="goBack()">←</button>
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-header-info">
+          <div class="chat-name">ሱቅ AI ረዳት</div>
+          <div class="chat-status"><span class="status-dot"></span>አሁን ዝግጁ ነኝ</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg-bubble msg-ai">
+          ሰላም! 👋 እኔ ሱቅ.et AI ረዳት ነኝ።<br><br>
+          ዛሬ ምን ልረዳዎ?<br>
+          • ምርቶችን ፈልጉ<br>
+          • ዋጋ ያነጻጽሩ<br>
+          • ደህንነት ጥቆማ<br>
+          • ማስታወቂያ ለጥፍ
+          <div class="msg-time">አሁን</div>
+        </div>
+      </div>
+      <div class="chat-suggestions">
+        <button class="sug-chip" onclick="sendSug(this)">ዋጋ ያነጻጽሩ</button>
+        <button class="sug-chip" onclick="sendSug(this)">ደህንነት ምክር</button>
+        <button class="sug-chip" onclick="sendSug(this)">ሻጭ ሁን</button>
+        <button class="sug-chip" onclick="sendSug(this)">ቅርብ ሻጭ ፈልግ</button>
+        <button class="sug-chip" onclick="sendSug(this)">ምርጥ ዋጋ ስጠኝ</button>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInputField" placeholder="ጥያቄ ይጻፉ..." onkeypress="if(event.key==='Enter')sendChat()">
+        <button class="chat-send-btn" onclick="sendChat()">➤</button>
+      </div>
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item" onclick="tabSwitch(this,'screen-home')"><div class="tab-icon">🏠</div><div class="tab-label">ዋና</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-search')"><div class="tab-icon">🔍</div><div class="tab-label">ፍለጋ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-post')"><div class="tab-icon">➕</div><div class="tab-label">ለጥፍ</div></div>
+        <div class="tab-item active"><div class="tab-icon">🤖</div><div class="tab-label">AI</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-profile')"><div class="tab-icon">👤</div><div class="tab-label">እኔ</div></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 4: SEARCH ===== -->
+    <div class="screen hidden" id="screen-search">
+      <div class="search-header">
+        <div class="search-box">
+          <span style="font-size:18px;color:var(--muted-light)">🔍</span>
+          <input class="search-input" placeholder="ምን እየፈለጉ ነው?" id="searchInputField" oninput="liveSearch(this.value)">
+          <button class="search-clear" onclick="clearSearch()">✕</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip active" onclick="filterSearch('all',this)">ሁሉም</button>
+        <button class="filter-chip" onclick="filterSearch('electronics',this)">📱 ኤሌክትሮኒክስ</button>
+        <button class="filter-chip" onclick="filterSearch('vehicles',this)">🚗 ተሽከርካሪ</button>
+        <button class="filter-chip" onclick="filterSearch('realestate',this)">🏡 ቤት</button>
+        <button class="filter-chip" onclick="filterSearch('fashion',this)">👗 ልብስ</button>
+        <button class="filter-chip" onclick="filterSearch('agriculture',this)">🌾 እርሻ</button>
+      </div>
+      <div class="content-scroll">
+        <div class="search-results-label"><strong id="searchCount">12</strong> ማስታወቂያዎች ተገኙ</div>
+        <div class="search-results" id="searchResults"></div>
+        <div class="safe-bottom"></div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item" onclick="tabSwitch(this,'screen-home')"><div class="tab-icon">🏠</div><div class="tab-label">ዋና</div></div>
+        <div class="tab-item active"><div class="tab-icon">🔍</div><div class="tab-label">ፍለጋ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-post')"><div class="tab-icon">➕</div><div class="tab-label">ለጥፍ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-chat')"><div class="tab-icon">🤖</div><div class="tab-label">AI</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-profile')"><div class="tab-icon">👤</div><div class="tab-label">እኔ</div></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 5: POST ===== -->
+    <div class="screen hidden" id="screen-post">
+      <div class="post-header">
+        <button class="post-back" onclick="goBack()">←</button>
+        <div class="post-header-title">አዲስ ማስታወቂያ ለጥፍ</div>
+      </div>
+      <div class="content-scroll">
+        <div class="post-form">
+          <div class="form-group">
+            <div class="form-label">📸 ፎቶዎች ጨምር</div>
+            <div class="photo-upload">
+              <div class="photo-upload-icon">📷</div>
+              <div class="photo-upload-text">ፎቶ ለጥፍ</div>
+              <div class="photo-upload-sub">እስከ 10 ፎቶዎች ይፈቀዳሉ</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">ምድብ *</div>
+            <select class="form-select">
+              <option>ምድብ ምረጥ...</option>
+              <option>📱 ኤሌክትሮኒክስ</option>
+              <option>🚗 ተሽከርካሪ</option>
+              <option>🏡 ቤት ና መሬት</option>
+              <option>👗 ልብስ ና ፋሽን</option>
+              <option>🛋️ እቃዎች</option>
+              <option>💼 ንግድ</option>
+              <option>🌾 እርሻ</option>
+              <option>🔧 አገልግሎት</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">ርዕስ *</div>
+            <input type="text" class="form-input" placeholder="ምርትዎን ይግለጹ...">
+          </div>
+          <div class="form-group">
+            <div class="form-label">ዋጋ (ብር) *</div>
+            <input type="number" class="form-input" placeholder="0">
+          </div>
+          <div class="form-group">
+            <div class="form-label">ሁኔታ</div>
+            <select class="form-select">
+              <option>አዲስ</option>
+              <option>ጥሩ ሁኔታ</option>
+              <option>ጥቅም ላይ የዋለ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">ዝርዝር</div>
+            <textarea class="form-textarea" placeholder="ምርቱን ይግለጹ — ሁኔታ፣ ዕድሜ፣ ምክንያት..."></textarea>
+          </div>
+          <div class="form-group">
+            <div class="form-label">📍 ቦታ (ካርታ)</div>
+            <div class="location-pick" onclick="openMapScreen()">
+              <div class="location-pick-icon">📍</div>
+              <div class="location-pick-text">አዲስ አበባ, ቦሌ ▸ ቀይር</div>
+              <div class="location-pick-arrow">›</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">📞 ስልክ ቁጥር *</div>
+            <input type="tel" class="form-input" placeholder="+251 9XX XXX XXX">
+          </div>
+          <button class="post-submit-btn" onclick="submitPost()">✓ ማስታወቂያ ለጥፍ — ነፃ ነው!</button>
+        </div>
+        <div class="safe-bottom"></div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item" onclick="tabSwitch(this,'screen-home')"><div class="tab-icon">🏠</div><div class="tab-label">ዋና</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-search')"><div class="tab-icon">🔍</div><div class="tab-label">ፍለጋ</div></div>
+        <div class="tab-item active"><div class="tab-icon">➕</div><div class="tab-label">ለጥፍ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-chat')"><div class="tab-icon">🤖</div><div class="tab-label">AI</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-profile')"><div class="tab-icon">👤</div><div class="tab-label">እኔ</div></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 6: MAP ===== -->
+    <div class="screen hidden" id="screen-map">
+      <div class="screen-header" style="background:var(--green);border:none;padding:12px 16px">
+        <button class="header-back" style="background:rgba(255,255,255,0.15);color:#fff" onclick="goBack()">←</button>
+        <div class="header-title" style="color:#fff;font-size:15px">📍 Google Maps — ቦሌ, አ.አ</div>
+        <button class="header-action" style="background:rgba(255,255,255,0.15);color:#fff">⋮</button>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden">
+        <!-- Big Map Visual -->
+        <div style="width:100%;height:100%;background:#C8E6C9;position:relative">
+          <!-- grid -->
+          <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.15) 1px,transparent 1px);background-size:25px 25px"></div>
+          <!-- main roads -->
+          <div style="position:absolute;left:0;right:0;top:45%;height:6px;background:rgba(255,255,255,0.85)"></div>
+          <div style="position:absolute;top:0;bottom:0;left:35%;width:6px;background:rgba(255,255,255,0.85)"></div>
+          <!-- secondary roads -->
+          <div style="position:absolute;left:0;right:0;top:22%;height:3px;background:rgba(255,255,255,0.55)"></div>
+          <div style="position:absolute;left:0;right:0;top:67%;height:3px;background:rgba(255,255,255,0.55)"></div>
+          <div style="position:absolute;top:0;bottom:0;left:62%;width:3px;background:rgba(255,255,255,0.55)"></div>
+          <div style="position:absolute;top:0;bottom:0;left:78%;width:3px;background:rgba(255,255,255,0.55)"></div>
+          <!-- Buildings blocks -->
+          <div style="position:absolute;top:12%;left:5%;width:22%;height:8%;background:rgba(255,255,255,0.3);border-radius:4px"></div>
+          <div style="position:absolute;top:25%;left:5%;width:22%;height:15%;background:rgba(255,255,255,0.3);border-radius:4px"></div>
+          <div style="position:absolute;top:12%;left:42%;width:15%;height:8%;background:rgba(255,255,255,0.3);border-radius:4px"></div>
+          <div style="position:absolute;top:50%;left:42%;width:15%;height:12%;background:rgba(255,255,255,0.3);border-radius:4px"></div>
+          <div style="position:absolute;top:50%;left:65%;width:10%;height:14%;background:rgba(255,255,255,0.3);border-radius:4px"></div>
+          <div style="position:absolute;top:70%;left:5%;width:22%;height:15%;background:rgba(255,255,255,0.3);border-radius:4px"></div>
+          <!-- Pin -->
+          <div style="position:absolute;top:30%;left:28%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center">
+            <div style="width:32px;height:32px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3)"></div>
+            <div style="background:#fff;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,0.15);margin-top:7px;white-space:nowrap">Samsung A54 — ሻጭ</div>
+          </div>
+          <!-- My location -->
+          <div style="position:absolute;top:55%;left:55%;transform:translate(-50%,-50%)">
+            <div style="width:16px;height:16px;background:#4285F4;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 6px rgba(66,133,244,0.2)"></div>
+          </div>
+          <!-- Google watermark -->
+          <div style="position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,0.92);border-radius:4px;padding:3px 8px;font-size:10px;font-weight:700;color:#4285F4">Google Maps</div>
+          <!-- Controls -->
+          <div style="position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px">
+            <div style="width:34px;height:34px;background:#fff;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,0.15);cursor:pointer">+</div>
+            <div style="width:34px;height:34px;background:#fff;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,0.15);cursor:pointer">−</div>
+          </div>
+          <div style="position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,0.9);border-radius:4px;padding:3px 8px;display:flex;flex-direction:column;gap:2px">
+            <div style="width:40px;height:3px;background:#555;border-radius:1px"></div>
+            <div style="font-size:8px;color:#555;text-align:center">500 ሜ</div>
+          </div>
+        </div>
+        <!-- Bottom Sheet -->
+        <div style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px 16px;box-shadow:0 -4px 20px rgba(0,0,0,0.15)">
+          <div style="width:36px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 12px"></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <div>
+              <div style="font-size:14px;font-weight:700">ቦሌ ሮድ, አዲስ አበባ</div>
+              <div style="font-size:11px;color:var(--muted-light);margin-top:2px">9.0105° N, 38.7636° E</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:13px;font-weight:700;color:var(--green)">1.2 ኪሜ</div>
+              <div style="font-size:10px;color:var(--muted-light)">~15 ደቂቃ</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+            <div style="background:var(--green-pale);border-radius:8px;padding:8px;text-align:center;font-size:12px;font-weight:700;color:var(--green);cursor:pointer">🗺️ አቅጣጫ ተቀበል</div>
+            <div style="background:#FFF8E1;border-radius:8px;padding:8px;text-align:center;font-size:12px;font-weight:700;color:#7B6200;cursor:pointer">📍 ቦታ አጋራ</div>
+          </div>
+          <button style="width:100%;background:var(--green);color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit" onclick="goBack()">✓ ይህ ቦታ ትክክለኛ ነው</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 7: PROFILE ===== -->
+    <div class="screen hidden" id="screen-profile">
+      <div class="content-scroll">
+        <div class="profile-header-bg">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+            <button style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:50px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit">⚙️ ቅንብሮች</button>
+          </div>
+          <div class="profile-avatar">👨‍💼</div>
+          <div class="profile-name">ቴዎድሮስ አ.</div>
+          <div class="profile-meta">አዲስ አበባ · አባልነት ጀምሮ 2022</div>
+          <div class="profile-rating">★★★★☆ <span style="font-size:12px;opacity:.8">(4.3 · 28 ግምገማ)</span></div>
+          <div class="profile-stats">
+            <div class="profile-stat"><span class="profile-stat-num">14</span><span class="profile-stat-label">ማስታወቂያ</span></div>
+            <div class="profile-stat"><span class="profile-stat-num">87</span><span class="profile-stat-label">ሽያጮች</span></div>
+            <div class="profile-stat"><span class="profile-stat-num">28</span><span class="profile-stat-label">ግምገማዎች</span></div>
+          </div>
+        </div>
+        <div class="profile-menu">
+          <div class="profile-menu-item">
+            <div class="profile-menu-icon pm-green">📋</div>
+            <div class="profile-menu-info"><div class="profile-menu-title">የእኔ ማስታወቂያዎች</div><div class="profile-menu-sub">14 ንቁ ማስታወቂያዎች</div></div>
+            <div class="profile-menu-arrow">›</div>
+          </div>
+          <div class="profile-menu-item">
+            <div class="profile-menu-icon pm-yellow">❤️</div>
+            <div class="profile-menu-info"><div class="profile-menu-title">የተወደዱ</div><div class="profile-menu-sub">32 ማስታወቂያዎች ተቀምጧል</div></div>
+            <div class="profile-menu-arrow">›</div>
+          </div>
+          <div class="profile-menu-item">
+            <div class="profile-menu-icon pm-blue">💬</div>
+            <div class="profile-menu-info"><div class="profile-menu-title">ቀጥታ ቻት</div><div class="profile-menu-sub">5 ያልተነበቡ መልዕክቶች</div></div>
+            <div class="profile-menu-arrow">›</div>
+          </div>
+          <div class="profile-menu-item" onclick="goScreen('screen-chat')">
+            <div class="profile-menu-icon" style="background:#E8F5ED">🤖</div>
+            <div class="profile-menu-info"><div class="profile-menu-title">AI ረዳት</div><div class="profile-menu-sub">ዋጋ ያነጻጽሩ፣ ምክር ይጠይቁ</div></div>
+            <div class="profile-menu-arrow">›</div>
+          </div>
+          <div class="profile-menu-item">
+            <div class="profile-menu-icon pm-red">⚙️</div>
+            <div class="profile-menu-info"><div class="profile-menu-title">ቅንብሮች</div><div class="profile-menu-sub">ደህንነት፣ ስልክ፣ ቋንቋ</div></div>
+            <div class="profile-menu-arrow">›</div>
+          </div>
+        </div>
+        <div style="padding:0 12px 12px">
+          <button style="width:100%;background:transparent;border:1.5px solid #ddd;border-radius:10px;padding:12px;font-size:14px;font-weight:600;color:var(--red);cursor:pointer;font-family:inherit">ውጣ</button>
+        </div>
+        <div class="safe-bottom"></div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item" onclick="tabSwitch(this,'screen-home')"><div class="tab-icon">🏠</div><div class="tab-label">ዋና</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-search')"><div class="tab-icon">🔍</div><div class="tab-label">ፍለጋ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-post')"><div class="tab-icon">➕</div><div class="tab-label">ለጥፍ</div></div>
+        <div class="tab-item" onclick="tabSwitch(this,'screen-chat')"><div class="tab-icon">🤖</div><div class="tab-label">AI</div></div>
+        <div class="tab-item active"><div class="tab-icon">👤</div><div class="tab-label">እኔ</div></div>
+      </div>
+    </div>
+
+  </div><!-- end phone-screen -->
+</div><!-- end phone-shell -->
+
+<script>
+const listings = [
+  {id:1,cat:'electronics',emoji:'📱',bg:'#E3F2FD',title:'Samsung Galaxy A54',price:'ብር 18,500',location:'አዲስ አበባ, ቦሌ',date:'ዛሬ',badge:'b-new',badgeText:'አዲስ',desc:'Samsung Galaxy A54 5G, 256GB, ጥቁር ቀለም. ሳጥኑ ያልተነካ. ዋስትና አለ.',seller:'ቴዎድሮስ አ.',sellerAvatar:'👨‍💼',specs:{ሁኔታ:'አዲስ',ብራንድ:'Samsung',ማህደረ:'256GB',ቀለም:'ጥቁር'}},
+  {id:2,cat:'vehicles',emoji:'🚗',bg:'#FFF3E0',title:'Toyota Corolla 2019',price:'ብር 1,450,000',location:'አዲስ አበባ, ለቡ',date:'ትናንት',badge:'b-hot',badgeText:'ታዋቂ',desc:'Toyota Corolla 2019, ነጭ, ዝቅተኛ ማይሌጅ 42,000km. ሙሉ አገልግሎት ታሪክ.',seller:'መሠረት ከ.',sellerAvatar:'👩‍💼',specs:{ዓመት:'2019',ቀለም:'ነጭ',ኪሎሜትር:'42,000',ጊርና:'አውቶ'}},
+  {id:3,cat:'realestate',emoji:'🏡',bg:'#E8F5E9',title:'3 ክፍል ቤት — ለኪራይ',price:'ብር 15,000/ወር',location:'አዲስ አበባ, ጀሞ',date:'2 ቀን',badge:'',badgeText:'',desc:'3 ክፍል ቤት, 2 ፍሳሽ ቤት, ሰፊ ሳሎን. ጸጥ ያለ ሰፈር.',seller:'ጌታቸው ሀ.',sellerAvatar:'👨',specs:{ክፍሎች:'3',ፍሳሽ:'2',ስፋት:'120 ሜ²',ወለል:'2ኛ'}},
+  {id:4,cat:'electronics',emoji:'💻',bg:'#F3E5F5',title:'MacBook Air M2 2023',price:'ብር 65,000',location:'አዲስ አበባ, ሚካዔል',date:'ዛሬ',badge:'b-new',badgeText:'አዲስ',desc:'Apple MacBook Air M2, 8GB RAM, 256GB SSD. አሁንም ዋስትና ውስጥ ነው.',seller:'ሳራ ጥ.',sellerAvatar:'👩',specs:{ሀርድዌር:'M2',RAM:'8GB',ማህደረ:'256GB',ዋስትና:'1 ዓመት'}},
+  {id:5,cat:'fashion',emoji:'👗',bg:'#FCE4EC',title:'ሀበሻ ቀሚስ — ሴቶች',price:'ብር 2,800',location:'አዲስ አበባ, ፒያሳ',date:'3 ቀን',badge:'',badgeText:'',desc:'እጅ ሥራ ባህላዊ ሀበሻ ቀሚስ. ነጭ ና ጥቁር ጥለት. ሳይዝ M-L.',seller:'ሂሩት ም.',sellerAvatar:'👩‍🎨',specs:{ሳይዝ:'M-L',ቀለም:'ነጭ/ጥቁር',ዓይነት:'ባህላዊ',ሁኔታ:'አዲስ'}},
+  {id:6,cat:'electronics',emoji:'📷',bg:'#E0F7FA',title:'Canon EOS R50 ካሜራ',price:'ብር 48,000',location:'አዲስ አበባ, ሜክሲኮ',date:'ዛሬ',badge:'b-new',badgeText:'አዲስ',desc:'Canon EOS R50 Mirrorless, 24.2MP. ሁለት ሌንሶች ይካተታሉ.',seller:'ዮናስ ተ.',sellerAvatar:'📸',specs:{ሜጋፒክሰል:'24.2MP',ዓይነት:'Mirrorless',ሌንሶች:'2',ሁኔታ:'አዲስ'}},
+  {id:7,cat:'agriculture',emoji:'🌾',bg:'#F1F8E9',title:'ኦርጋኒክ ቡና — 50ኪግ',price:'ብር 8,500',location:'ኦሮሚያ, ጅማ',date:'2 ቀን',badge:'',badgeText:'',desc:'ጅማ ዞን ከፍተኛ ጥራት ያለው ኦርጋኒክ ቡና. 50 ኪሎ ሙሉ ጁታ ከረጢት.',seller:'አሸናፊ ለ.',sellerAvatar:'👨‍🌾',specs:{ዓይነት:'ኦርጋኒክ',ክብደት:'50ኪግ',ምንጭ:'ጅማ',ጥራት:'ሀ-ደረጃ'}},
+  {id:8,cat:'vehicles',emoji:'🏍️',bg:'#FBE9E7',title:'Bajaj Pulsar 150cc',price:'ብር 85,000',location:'አዲስ አበባ, አቃቂ',date:'5 ቀን',badge:'b-sale',badgeText:'ቅናሽ',desc:'Bajaj Pulsar 150cc 2022. ቀይ ቀለም. 28,000km.',seller:'ሰለሞን ጉ.',sellerAvatar:'🏍️',specs:{ዓመት:'2022',ሲሲ:'150cc',ቀለም:'ቀይ',ኪሎሜትር:'28,000'}},
+];
+
+let screenHistory = ['screen-home'];
+let currentSearchCat = 'all';
+
+function renderCard(l, onclick=''){
+  const oc = onclick || `openDetail(${l.id})`;
+  return `<div class="listing-card" onclick="${oc}">
+    <div class="listing-img" style="background:${l.bg}">${l.emoji}</div>
+    <div class="listing-info">
+      <div class="listing-price">${l.price}</div>
+      <div class="listing-title">${l.title}</div>
+      <div class="listing-meta">📍 ${l.location} · ${l.date}</div>
+    </div>
+    ${l.badge?`<div class="listing-badge ${l.badge}">${l.badgeText}</div>`:''}
+  </div>`;
+}
+
+function renderHomeListings(cat='all'){
+  const items = cat==='all' ? listings : listings.filter(l=>l.cat===cat);
+  document.getElementById('homeListings').innerHTML = items.map(l=>renderCard(l)).join('');
+}
+
+function renderSearchResults(q='', cat='all'){
+  let items = listings;
+  if(cat!=='all') items = items.filter(l=>l.cat===cat);
+  if(q.trim()) items = items.filter(l=>l.title.toLowerCase().includes(q.toLowerCase())||l.desc.toLowerCase().includes(q.toLowerCase())||l.location.includes(q));
+  document.getElementById('searchCount').textContent = items.length;
+  document.getElementById('searchResults').innerHTML = items.map(l=>renderCard(l)).join('');
+}
+
+function openDetail(id){
+  const l = listings.find(x=>x.id===id);
+  if(!l) return;
+  document.getElementById('detailHeaderTitle').textContent = l.title;
+  document.getElementById('detailEmoji').textContent = l.emoji;
+  document.getElementById('detailPrice').textContent = l.price;
+  document.getElementById('detailTitle').textContent = l.title;
+  document.getElementById('detailDesc').textContent = l.desc;
+  document.getElementById('detailSellerName').textContent = l.seller;
+  document.getElementById('detailSellerAvatar').textContent = l.sellerAvatar;
+  document.getElementById('detailSellerMeta').textContent = l.location;
+  document.getElementById('detailLocation').textContent = l.location;
+  document.getElementById('detailPinLabel').textContent = l.seller;
+  document.getElementById('detailBadges').innerHTML = `
+    <span class="det-badge db-loc">📍 ${l.location}</span>
+    <span class="det-badge db-date">📅 ${l.date}</span>
+    ${l.badge?`<span class="det-badge db-new">${l.badgeText}</span>`:''}
+  `;
+  document.getElementById('detailSpecs').innerHTML = Object.entries(l.specs).map(([k,v])=>
+    `<div class="spec-item"><div class="spec-label">${k}</div><div class="spec-value">${v}</div></div>`
+  ).join('');
+  goScreen('screen-detail');
+}
+
+function filterCat(el, cat){
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderHomeListings(cat);
+}
+
+function goScreen(id){
+  const current = screenHistory[screenHistory.length-1];
+  if(current === id) return;
+  const from = document.getElementById(current);
+  const to = document.getElementById(id);
+  from.classList.remove('active');
+  from.classList.add('hidden-left');
+  to.classList.remove('hidden','hidden-right','hidden-left');
+  to.classList.add('active');
+  screenHistory.push(id);
+  if(id==='screen-search') renderSearchResults('', currentSearchCat);
+}
+
+function goBack(){
+  if(screenHistory.length <= 1) return;
+  const current = screenHistory.pop();
+  const prev = screenHistory[screenHistory.length-1];
+  const fromEl = document.getElementById(current);
+  const toEl = document.getElementById(prev);
+  fromEl.classList.remove('active');
+  fromEl.classList.add('hidden');
+  toEl.classList.remove('hidden','hidden-left','hidden-right');
+  toEl.classList.add('active');
+}
+
+function tabSwitch(el, screenId){
+  goScreen(screenId);
+}
+
+function openMapScreen(){
+  goScreen('screen-map');
+}
+
+function liveSearch(q){
+  renderSearchResults(q, currentSearchCat);
+}
+function clearSearch(){
+  document.getElementById('searchInputField').value='';
+  renderSearchResults('', currentSearchCat);
+}
+function filterSearch(cat, btn){
+  currentSearchCat = cat;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  renderSearchResults(document.getElementById('searchInputField').value, cat);
+}
+
+function submitPost(){
+  alert('ስኬታማ! ማስታወቂያዎ ተለጥፏል። 🎉');
+  goBack();
+}
+
+// ---- AI CHAT ----
+const aiReplies = {
+  'ዋጋ': '📊 ዋጋ ማወዳደር:\n• Samsung A54 → ብር 18,500\n• iPhone 13 → ብር 55,000\n• Tecno Spark → ብር 8,200\n\nSamsung A54 ምርጡ ዋጋ/አፈጻጸም ናቸው! 💡',
+  'ደህንነት': '✅ ደህንነት ምክሮች:\n1. ሕዝባዊ ቦታ ይምረጡ\n2. ቅድሚያ ክፍያ አይፈጸም\n3. ምርቱን አስቀድሞ ያረጋግጡ\n4. ጓደኛ ይዘው ይሂዱ\n5. ደረሰኝ ይጠይቁ',
+  'ሻጭ': '🏪 ሻጭ ለመሆን:\n1. "ለጥፍ" ቁልፍ ይጫኑ\n2. ምርት ፎቶ ያንሱ\n3. ዋጋ ና ዝርዝር ይጻፉ\n4. ቦታ ምረጡ\nነፃ ነው! 🎉',
+  'ቅርብ': '📍 ቅርብ ሻጭ ከእርስዎ:\n• 0.8ኪሜ — MacBook Air, ሚካዔል\n• 1.2ኪሜ — Samsung A54, ቦሌ\n• 2.1ኪሜ — Toyota Corolla, ለቡ',
+  'ምርጥ': '💡 ዛሬ ምርጥ ዕድሎች:\n🔥 Canon EOS R50 — ብር 48K (አዲስ)\n🔥 Toyota Corolla 2019 — ብር 1.45M\n🔥 ሀበሻ ቀሚስ — ብር 2,800',
+  'default': '🤔 ጥሩ ጥያቄ! ለዚህ ጉዳይ ሌላ ጥያቄ ካለዎ ይጠይቁ። ሁሌም ዝግጁ ነኝ። ለዝርዝር እርዳታ ደህንነት ወይም ዋጋ ጠይቁ።'
+};
+
+function addMsg(text, role){
+  const msgs = document.getElementById('chatMessages');
+  const d = document.createElement('div');
+  d.className = `msg-bubble ${role==='ai'?'msg-ai':'msg-user'}`;
+  d.innerHTML = text.replace(/\n/g,'<br>') + `<div class="msg-time">${role==='ai'?'ሱቅ AI · ':''}አሁን</div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping(){
+  const msgs = document.getElementById('chatMessages');
+  const t = document.createElement('div');
+  t.className='typing-indicator';t.id='typing';
+  t.innerHTML='<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  msgs.appendChild(t);msgs.scrollTop=msgs.scrollHeight;
+}
+
+async function sendChat(){
+  const inp = document.getElementById('chatInputField');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  inp.value='';
+  addMsg(msg,'user');
+  showTyping();
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'አንተ ሱቅ.et ኢትዮጵያ ሞባይል አፕ AI ረዳት ነህ። ሁሉንም ጥያቄዎች በአማርኛ ብቻ፣ አጭር እና ጠቃሚ መልሶች ስጥ። ስለ ምርቶች፣ ዋጋ፣ ደህንነት፣ ኢትዮጵያ ገበያ ምክር ስጥ።',
+        messages:[{role:'user',content:msg}]
+      })
+    });
+    const data = await res.json();
+    document.getElementById('typing')?.remove();
+    const reply = data.content?.[0]?.text || getLocalReply(msg);
+    addMsg(reply,'ai');
+  } catch(e){
+    document.getElementById('typing')?.remove();
+    addMsg(getLocalReply(msg),'ai');
+  }
+}
+
+function getLocalReply(msg){
+  for(const [k,v] of Object.entries(aiReplies)){
+    if(msg.includes(k)) return v;
+  }
+  return aiReplies['default'];
+}
+
+function sendSug(btn){
+  document.getElementById('chatInputField').value = btn.textContent;
+  sendChat();
+}
+
+// INIT
+renderHomeListings('all');
+renderSearchResults('','all');
+</script>
+</body>
+</html>
